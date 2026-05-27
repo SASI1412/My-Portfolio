@@ -18,6 +18,19 @@ app.use(cors({
 }));
 app.use(express.json());
 
+const { connectDB } = require('./db');
+
+// Connect to DB before handling any routes (vital for Vercel serverless)
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    console.error("Database connection error:", err);
+    res.status(500).json({ error: 'Database connection failed' });
+  }
+});
+
 // Routes
 app.use('/api/projects', require('./routes/projectRoutes'));
 app.use('/api/skills', require('./routes/skillRoutes'));
