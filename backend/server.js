@@ -27,48 +27,7 @@ app.use('/api/achievements', require('./routes/achievementRoutes'));
 
 app.get('/', (req, res) => res.json({ status: 'VLSI Portfolio API running' }));
 
-// MongoDB connection
-const MONGO_URI = process.env.MONGO_URI || 'mongodb://localhost:27017/vlsi-portfolio';
 
-let cached = global.mongoose;
-
-if (!cached) {
-  cached = global.mongoose = { conn: null, promise: null };
-}
-
-const connectDB = async () => {
-  if (cached.conn) {
-    return cached.conn;
-  }
-
-  if (!cached.promise) {
-    const opts = {
-      bufferCommands: false,
-      maxPoolSize: 1,
-      serverSelectionTimeoutMS: 5000,
-      socketTimeoutMS: 45000,
-    };
-
-    cached.promise = mongoose.connect(MONGO_URI, opts).then((mongooseInstance) => {
-      console.log('New MongoDB connection established');
-      return mongooseInstance;
-    });
-  }
-  
-  cached.conn = await cached.promise;
-  return cached.conn;
-};
-
-// Database connection middleware to ensure connection is alive before every query
-app.use(async (req, res, next) => {
-  try {
-    await connectDB();
-    next();
-  } catch (err) {
-    console.error('MongoDB connection error:', err);
-    res.status(500).json({ error: 'Failed to connect to database', details: err.message });
-  }
-});
 
 // Start server locally (only when not in production / Vercel Serverless environment)
 if (process.env.NODE_ENV !== 'production') {
